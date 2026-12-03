@@ -1,7 +1,7 @@
 # ARCHITECTURE — capview
 
 Snapshot do estado atual. Mudança estrutural atualiza este arquivo e o `ADR.md`.
-**Atualizado:** 2026-09-24 (Fases 1 e 3)
+**Atualizado:** 2026-12-03 (vigia de vídeo travado)
 
 ## Fluxo
 
@@ -26,10 +26,12 @@ por JS, canvas ou encoder.
 | `shortcuts.ts` | puro | tecla → ação (`↑`/`↓`/`M`/`F`; ignora modificadores e repetição de M/F) |
 | `autoHide.ts` | DOM | `data-idle` em `#app` após 2,5 s sem mover o mouse; fade via CSS; mantém visível com ponteiro na barra ou seletor em foco |
 | `toast.ts` | DOM | aviso rápido de 1 s em `#toast` |
+| `stall.ts` | puro | regra de vídeo travado: sem frame novo por 2 s (contador de frames; `currentTime` como reserva) |
+| `watchdog.ts` | DOM | amostra o `<video>` a cada 500 ms e avisa travamento ou trilha encerrada; ignora aba oculta |
 | `browser.ts` | puro | `isChromium(userAgent)` para o aviso de qualidade |
 | `prefs.ts` | I/O | `localStorage` com prefixo `capview.`, tolerante a falha |
 | `controls.ts` | DOM | barra de controles; expõe `data-gain` e `data-audio` em `#volume-value` |
-| `main.ts` | composição | estado da sessão, troca de dispositivos (descarta aberturas obsoletas), tela cheia, despacho de atalhos (ignorados com seletor em foco) |
+| `main.ts` | composição | estado da sessão, troca de dispositivos (descarta aberturas obsoletas), recuperação de vídeo travado (reabre o mesmo `deviceId`, nova tentativa a cada 3 s), tela cheia, despacho de atalhos (ignorados com seletor em foco) |
 
 Dependências: `main` → todos; `source` → `captureMode`, `sourceRules`; `controls` → tipos de
 `sourceRules`/`volume`. Módulos puros não importam nada de I/O.
@@ -58,6 +60,7 @@ Dependências: `main` → todos; `source` → `captureMode`, `sourceRules`; `con
 - `tests/e2e/player.spec.ts` — vídeo toca, som sem clique, volume/mudo alteram o ganho real,
   tela cheia.
 - `tests/e2e/controls.spec.ts` — auto-ocultar, atalhos, aviso rápido.
+- `tests/e2e/stall.spec.ts` — trilha que para de entregar frames é reaberta sozinha.
 - `tests/e2e/browserHint.spec.ts` — aviso no Chromium, ausente no Firefox.
 - Projetos: `chromium` sempre; `firefox` na CI ou com `PW_FIREFOX=1`. Chromium com mídia falsa e `--autoplay-policy=user-gesture-required`.
 

@@ -10,6 +10,10 @@ import { type Devices, describeMediaError, listDevices, openAudio, openVideo, st
 import { pairAudio } from './sourceRules';
 import { createToast } from './toast';
 import { DEFAULT_VOLUME, type Volume, gainOf, setLevel, stepVolume, toggleMute } from './volume';
+import { watchVideo } from './watchdog';
+
+/** Intervalo entre tentativas de reabrir o vídeo depois de um travamento (ex.: mau contato). */
+const RECOVER_RETRY_MS = 3000;
 
 const screen = document.getElementById('screen') as HTMLVideoElement;
 const status = document.getElementById('status') as HTMLElement;
@@ -27,6 +31,8 @@ let audioStream: MediaStream | null = null;
 // Descarta aberturas antigas quando o usuário troca de dispositivo antes da anterior terminar.
 let videoRequest = 0;
 let audioRequest = 0;
+let stopWatch: (() => void) | null = null;
+let recoverTimer = 0;
 
 const controls = new Controls({
   onLevel: (level) => applyVolume(setLevel(level)),
@@ -54,22 +60,44 @@ function renderAudio(): void {
   controls.renderAudioState(!audioStream ? 'off' : audio.needsGesture ? 'suspended' : 'running');
 }
 
-async function selectVideo(id: string): Promise<void> {
+/** Devolve `true` se o vídeo abriu (e não foi substituído por outra escolha no meio). */
+async function selectVideo(id: string, connecting = 'Conectando à placa…'): Promise<boolean> {
   const request = ++videoRequest;
   videoId = id;
+  window.clearTimeout(recoverTimer);
+  stopWatch?.();
+  stopWatch = null;
   stopStream(videoStream);
   videoStream = null;
-  showStatus('Conectando à placa…', true);
+  showStatus(connecting, true);
   try {
     const stream = await openVideo(id);
-    if (request !== videoRequest) return stopStream(stream);
+    if (request !== videoRequest) {
+      stopStream(stream);
+      return false;
+    }
     videoStream = stream;
     screen.srcObject = stream;
     await screen.play().catch(() => undefined);
-    controls.renderMode(describeMode(stream.getVideoTracks()[0]?.getSettings() ?? {}));
+    const track = stream.getVideoTracks()[0];
+    controls.renderMode(describeMode(track?.getSettings() ?? {}));
+    if (track) stopWatch = watchVideo(screen, track, () => void recoverVideo(request));
     showStatus(null);
+    return true;
   } catch (err) {
     if (request === videoRequest) showStatus(describeMediaError(err));
+    return false;
+  }
+}
+
+/** Vídeo travou: reabre o mesmo dispositivo (nunca outro) até voltar. O áudio segue intacto. */
+async function recoverVideo(stalledRequest: number): Promise<void> {
+  // Outra escolha de vídeo já assumiu: nada a recuperar.
+  if (stalledRequest !== videoRequest) return;
+  const ok = await selectVideo(videoId, 'Vídeo travou. Reconectando…');
+  if (!ok && videoRequest === stalledRequest + 1) {
+    const failed = videoRequest;
+    recoverTimer = window.setTimeout(() => void recoverVideo(failed), RECOVER_RETRY_MS);
   }
 }
 

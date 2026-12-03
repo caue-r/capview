@@ -119,7 +119,7 @@ Contratos-chave:
 
 | Fitness Function | Característica protegida | Como checar |
 |---|---|---|
-| `captureMode.ts`, `volume.ts`, `sourceRules.ts`, `shortcuts.ts` e `browser.ts` não acessam `window`, `document` nem `navigator` | regras puras testáveis | grep + testes unitários rodam em Node |
+| `captureMode.ts`, `volume.ts`, `sourceRules.ts`, `shortcuts.ts`, `browser.ts` e `stall.ts` não acessam `window`, `document` nem `navigator` | regras puras testáveis | grep + testes unitários rodam em Node |
 | Nenhuma dependência de runtime (`dependencies` vazio no `package.json`) | app sem peso extra | inspeção do `package.json` |
 | Nenhum uso de `<canvas>`, `requestVideoFrameCallback` ou reencode em `src/` | latência baixa | grep |
 | Captura de áudio sempre com os 3 filtros de voz desligados | áudio de jogo íntegro | teste unitário/grep das constraints |
@@ -128,6 +128,18 @@ Contratos-chave:
 ---
 
 ## Decisões posteriores
+
+### 2026-12-03 — Vigia de vídeo travado
+
+**O que mudou:** `watchdog.ts` amostra o `<video>` a cada 500 ms (`totalVideoFrames`,
+`currentTime`) e, pela regra pura `stall.ts`, reabre o vídeo quando ele trava por 2 s.
+**Por quê:** em sessões longas a imagem congelava num frame com o áudio seguindo (provável mau
+contato); só o F5 resolvia.
+**Alternativas descartadas:** `requestVideoFrameCallback` (proibido pela fitness function de
+latência); ler pixels em canvas (idem); contar só com `ended`/`mute` da trilha (não disparam
+quando o driver apenas para de entregar frames).
+**Impacto:** nenhuma etapa por frame — só leitura de contadores. Reabre apenas o vídeo.
+**Como reverter:** remover `watchVideo` de `main.ts`.
 
 ### 2026-09-24 — Firefox como navegador recomendado
 

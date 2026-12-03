@@ -98,6 +98,18 @@ não depende de persistência)
 
 ---
 
+### Correção — vídeo travado (2026-12-03)
+
+**Critério de conclusão:**
+> Se a imagem congelar com o som seguindo, a página reconecta o vídeo sozinha em poucos
+> segundos, sem F5.
+
+1. [x] [AFK] `stall.ts` (regra pura, testada) + `watchdog.ts` + recuperação em `main.ts`.
+2. [x] [AFK] E2E: trilha que para de entregar frames é reaberta.
+3. [HITL] Teste real: sessão longa com a CM630 no Firefox; confirmar reconexão ao travar.
+
+---
+
 ### Pós-MVP (não iniciar sem decisão)
 
 - v2: qualidade de vídeo configurável (resolução/FPS ao vivo).

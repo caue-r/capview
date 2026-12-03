@@ -16,6 +16,17 @@ Par **(dispositivo de vídeo, dispositivo de áudio)** usado para exibir o jogo.
   **Nunca** cair automaticamente para outro dispositivo (ex.: webcam).
 - Oposto: não é "qualquer câmera disponível".
 
+## Vídeo travado (`Stall`)
+
+O vídeo está **travado** quando não recebe frame novo por **2 s** (imagem congelada num frame,
+som seguindo normalmente — típico de mau contato no cabo/USB) ou quando a trilha de vídeo acaba.
+
+- Detecção pelo contador de frames do `<video>`; `currentTime` só como reserva onde o contador
+  não funciona. Aba oculta não conta (o navegador pode parar de pintar).
+- Ao travar: aviso "Vídeo travou. Reconectando…" e o **mesmo** dispositivo de vídeo é reaberto;
+  se falhar (placa sumiu), tenta de novo a cada 3 s. O áudio não é reaberto.
+- Nunca cai para outro dispositivo; trocar a fonte manualmente cancela a recuperação.
+
 ## Modo de captura (`CaptureMode`)
 
 Combinação resolução + FPS pedida ao dispositivo de vídeo.
