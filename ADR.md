@@ -140,6 +140,9 @@ latência); ler pixels em canvas (idem); contar só com `ended`/`mute` da trilha
 quando o driver apenas para de entregar frames).
 **Impacto:** nenhuma etapa por frame — só leitura de contadores. Reabre apenas o vídeo.
 **Como reverter:** remover `watchVideo` de `main.ts`.
+**Correção (mesmo dia):** a 1ª versão não detectava no Firefox — `totalVideoFrames` = 0 e
+`currentTime` andando com a imagem congelada (diagnóstico na CM630). O contador passou a ser
+`mozPaintedFrames` quando existe.
 
 ### 2026-09-24 — Firefox como navegador recomendado
 

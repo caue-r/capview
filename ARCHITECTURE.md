@@ -26,7 +26,7 @@ por JS, canvas ou encoder.
 | `shortcuts.ts` | puro | tecla → ação (`↑`/`↓`/`M`/`F`; ignora modificadores e repetição de M/F) |
 | `autoHide.ts` | DOM | `data-idle` em `#app` após 2,5 s sem mover o mouse; fade via CSS; mantém visível com ponteiro na barra ou seletor em foco |
 | `toast.ts` | DOM | aviso rápido de 1 s em `#toast` |
-| `stall.ts` | puro | regra de vídeo travado: sem frame novo por 2 s (contador de frames; `currentTime` como reserva) |
+| `stall.ts` | puro | regra de vídeo travado: sem frame novo por 2 s (`mozPaintedFrames` no Firefox, `totalVideoFrames` no Chromium; `currentTime` como reserva) |
 | `watchdog.ts` | DOM | amostra o `<video>` a cada 500 ms e avisa travamento ou trilha encerrada; ignora aba oculta |
 | `browser.ts` | puro | `isChromium(userAgent)` para o aviso de qualidade |
 | `prefs.ts` | I/O | `localStorage` com prefixo `capview.`, tolerante a falha |
@@ -43,6 +43,8 @@ Dependências: `main` → todos; `source` → `captureMode`, `sourceRules`; `con
 
 - Chrome libera o `AudioContext` sem gesto enquanto a página captura câmera/microfone. O
   botão "Clique para ativar o som" fica como rede de segurança (outros navegadores/políticas).
+- **Firefox com câmera/placa:** `totalVideoFrames` fica em 0 e `currentTime` avança mesmo com a
+  imagem congelada; só `mozPaintedFrames` para. O vigia usa esse contador no Firefox.
 - Abrir o vídeo tenta cada modo com `resizeMode: 'none'`; `OverconstrainedError` passa ao
   próximo. Sem nenhum aceito, usa constraints `ideal` (o navegador escolhe o mais próximo).
 

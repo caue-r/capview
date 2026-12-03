@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STALL_MS, type Sample, isStalled, observe, startWatch } from '../../src/stall';
+import { STALL_MS, type Sample, frameCount, isStalled, observe, startWatch } from '../../src/stall';
 
 const at = (ms: number, frames: number | null, time: number): Sample => ({ at: ms, frames, time });
 
@@ -38,5 +38,19 @@ describe('vídeo travado', () => {
   it('contador reiniciado (fonte nova) conta como avanço', () => {
     const state = run([at(0, 100, 0), at(500, 130, 0.5), at(2400, 5, 0)]);
     expect(isStalled(state, 2400)).toBe(false);
+  });
+
+  it('Firefox: frames pintados parados com currentTime andando é travamento (caso real da CM630)', () => {
+    const f = (ms: number, time: number) => at(ms, frameCount(35589, 0), time);
+    const state = run([at(0, frameCount(35500, 0), 1035), f(500, 1035.5), f(1000, 1036), f(2500, 1037.5)]);
+    expect(isStalled(state, 2500)).toBe(true);
+  });
+});
+
+describe('contador de frames', () => {
+  it('prefere mozPaintedFrames (Firefox), senão totalVideoFrames, senão nenhum', () => {
+    expect(frameCount(35589, 0)).toBe(35589);
+    expect(frameCount(undefined, 120)).toBe(120);
+    expect(frameCount(undefined, undefined)).toBeNull();
   });
 });

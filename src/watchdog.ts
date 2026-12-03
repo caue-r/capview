@@ -1,12 +1,15 @@
 // Vigia do vídeo: amostra o <video> e avisa quando ele trava ou a trilha acaba.
 // Só lê contadores do elemento, sem tocar nos frames (latência baixa, ADR).
-import { type Sample, isStalled, observe, startWatch } from './stall';
+import { type Sample, frameCount, isStalled, observe, startWatch } from './stall';
 
 const SAMPLE_MS = 500;
 
 function sampleOf(video: HTMLVideoElement): Sample {
   return {
-    frames: video.getVideoPlaybackQuality?.().totalVideoFrames ?? null,
+    frames: frameCount(
+      (video as HTMLVideoElement & { mozPaintedFrames?: number }).mozPaintedFrames,
+      video.getVideoPlaybackQuality?.().totalVideoFrames,
+    ),
     time: video.currentTime,
     at: performance.now(),
   };

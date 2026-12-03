@@ -21,8 +21,9 @@ Par **(dispositivo de vídeo, dispositivo de áudio)** usado para exibir o jogo.
 O vídeo está **travado** quando não recebe frame novo por **2 s** (imagem congelada num frame,
 som seguindo normalmente — típico de mau contato no cabo/USB) ou quando a trilha de vídeo acaba.
 
-- Detecção pelo contador de frames do `<video>`; `currentTime` só como reserva onde o contador
-  não funciona. Aba oculta não conta (o navegador pode parar de pintar).
+- Detecção pelo contador de frames exibidos do `<video>` (`mozPaintedFrames` no Firefox,
+  `totalVideoFrames` no Chromium); `currentTime` só como reserva onde nenhum existe — no
+  Firefox ele anda mesmo com a imagem congelada. Aba oculta não conta (o navegador pode parar de pintar).
 - Ao travar: aviso "Vídeo travou. Reconectando…" e o **mesmo** dispositivo de vídeo é reaberto;
   se falhar (placa sumiu), tenta de novo a cada 3 s. O áudio não é reaberto.
 - Nunca cai para outro dispositivo; trocar a fonte manualmente cancela a recuperação.
