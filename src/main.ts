@@ -33,6 +33,7 @@ let videoRequest = 0;
 let audioRequest = 0;
 let stopWatch: (() => void) | null = null;
 let recoverTimer = 0;
+let recovering = false;
 
 const controls = new Controls({
   onLevel: (level) => applyVolume(setLevel(level)),
@@ -60,15 +61,21 @@ function renderAudio(): void {
   controls.renderAudioState(!audioStream ? 'off' : audio.needsGesture ? 'suspended' : 'running');
 }
 
-/** Devolve `true` se o vídeo abriu (e não foi substituído por outra escolha no meio). */
-async function selectVideo(id: string, connecting = 'Conectando à placa…'): Promise<boolean> {
+/**
+ * Devolve `true` se o vídeo abriu (e não foi substituído por outra escolha no meio).
+ * `keepCurrent`: o stream atual segue na tela até o novo abrir (recuperação).
+ */
+async function selectVideo(id: string, connecting = 'Conectando à placa…', keepCurrent = false): Promise<boolean> {
   const request = ++videoRequest;
   videoId = id;
+  recovering = keepCurrent;
   window.clearTimeout(recoverTimer);
   stopWatch?.();
   stopWatch = null;
-  stopStream(videoStream);
-  videoStream = null;
+  if (!keepCurrent) {
+    stopStream(videoStream);
+    videoStream = null;
+  }
   showStatus(connecting, true);
   try {
     const stream = await openVideo(id);
@@ -76,6 +83,8 @@ async function selectVideo(id: string, connecting = 'Conectando à placa…'): P
       stopStream(stream);
       return false;
     }
+    recovering = false;
+    stopStream(videoStream);
     videoStream = stream;
     screen.srcObject = stream;
     await screen.play().catch(() => undefined);
@@ -90,11 +99,19 @@ async function selectVideo(id: string, connecting = 'Conectando à placa…'): P
   }
 }
 
+/**
+ * O Firefox só atende `getUserMedia` com a janela em foco: sem foco, a reabertura fica
+ * esperando um clique. Ver ADR, decisão de 2026-12-05.
+ */
+function recoveringMessage(): string {
+  return document.hasFocus() ? 'Vídeo travou. Reconectando…' : 'Vídeo travou. Clique na janela para reconectar.';
+}
+
 /** Vídeo travou: reabre o mesmo dispositivo (nunca outro) até voltar. O áudio segue intacto. */
 async function recoverVideo(stalledRequest: number): Promise<void> {
   // Outra escolha de vídeo já assumiu: nada a recuperar.
   if (stalledRequest !== videoRequest) return;
-  const ok = await selectVideo(videoId, 'Vídeo travou. Reconectando…');
+  const ok = await selectVideo(videoId, recoveringMessage(), true);
   if (!ok && videoRequest === stalledRequest + 1) {
     const failed = videoRequest;
     recoverTimer = window.setTimeout(() => void recoverVideo(failed), RECOVER_RETRY_MS);
@@ -178,6 +195,9 @@ document.addEventListener('keydown', resumeAudio);
 document.addEventListener('keydown', onShortcut);
 autoHide(document.getElementById('app') as HTMLElement, document.getElementById('controls') as HTMLElement);
 audio.onStateChange(renderAudio);
+window.addEventListener('focus', () => {
+  if (recovering) showStatus(recoveringMessage(), true);
+});
 document.addEventListener('fullscreenchange', () => controls.renderFullscreen(!!document.fullscreenElement));
 
 const BROWSER_HINT_PREF = 'browserHintDismissed';
