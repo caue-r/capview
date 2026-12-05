@@ -144,6 +144,19 @@ quando o driver apenas para de entregar frames).
 `currentTime` andando com a imagem congelada (diagnóstico na CM630). O contador passou a ser
 `mozPaintedFrames` quando existe.
 
+### 2026-12-05 — Recuperação do vídeo sem foco na janela
+
+**O que mudou:** a recuperação de vídeo travado mantém o stream atual na tela até o novo abrir e,
+sem foco na janela, avisa "Clique na janela para reconectar".
+**Por quê:** relato de uso: com o capview num monitor e o foco em outro programa, o vídeo travado
+só voltava ao clicar na janela. O Firefox segura o `getUserMedia` até a janela ter foco (regra da
+especificação de Media Capture); a reabertura ficava pendente, com o stream antigo já fechado.
+**Alternativas descartadas:**
+- `track.clone()` — compartilha a mesma fonte travada, não reinicia o dispositivo.
+- Pref do Firefox que dispensa permissão/foco — desliga a proteção de câmera para todos os sites.
+**Impacto:** só `main.ts`; o vigia não muda.
+**Como reverter:** voltar `selectVideo` a fechar o stream antes de abrir e remover `recoveringMessage`.
+
 ### 2026-09-24 — Firefox como navegador recomendado
 
 **O que mudou:** o capview recomenda o Firefox; no Chrome/Edge exibe um aviso dispensável.

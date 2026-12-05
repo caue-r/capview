@@ -25,7 +25,10 @@ som seguindo normalmente — típico de mau contato no cabo/USB) ou quando a tri
   `totalVideoFrames` no Chromium); `currentTime` só como reserva onde nenhum existe — no
   Firefox ele anda mesmo com a imagem congelada. Aba oculta não conta (o navegador pode parar de pintar).
 - Ao travar: aviso "Vídeo travou. Reconectando…" e o **mesmo** dispositivo de vídeo é reaberto;
-  se falhar (placa sumiu), tenta de novo a cada 3 s. O áudio não é reaberto.
+  se falhar (placa sumiu), tenta de novo a cada 3 s. O áudio não é reaberto. A imagem atual fica
+  na tela até a nova abrir.
+- No Firefox a reabertura só acontece com a janela em foco; sem foco o aviso vira "Vídeo travou.
+  Clique na janela para reconectar."
 - Nunca cai para outro dispositivo; trocar a fonte manualmente cancela a recuperação.
 
 ## Modo de captura (`CaptureMode`)
