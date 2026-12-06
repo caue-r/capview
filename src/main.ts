@@ -63,19 +63,18 @@ function renderAudio(): void {
 
 /**
  * Devolve `true` se o vídeo abriu (e não foi substituído por outra escolha no meio).
- * `keepCurrent`: o stream atual segue na tela até o novo abrir (recuperação).
+ * `recovery`: reabertura após travamento. O stream antigo é fechado antes, sempre: a placa
+ * não abre de novo enquanto ele segura o dispositivo (ADR 2026-12-06).
  */
-async function selectVideo(id: string, connecting = 'Conectando à placa…', keepCurrent = false): Promise<boolean> {
+async function selectVideo(id: string, connecting = 'Conectando à placa…', recovery = false): Promise<boolean> {
   const request = ++videoRequest;
   videoId = id;
-  recovering = keepCurrent;
+  recovering = recovery;
   window.clearTimeout(recoverTimer);
   stopWatch?.();
   stopWatch = null;
-  if (!keepCurrent) {
-    stopStream(videoStream);
-    videoStream = null;
-  }
+  stopStream(videoStream);
+  videoStream = null;
   showStatus(connecting, true);
   try {
     const stream = await openVideo(id);
@@ -84,7 +83,6 @@ async function selectVideo(id: string, connecting = 'Conectando à placa…', ke
       return false;
     }
     recovering = false;
-    stopStream(videoStream);
     videoStream = stream;
     screen.srcObject = stream;
     await screen.play().catch(() => undefined);
