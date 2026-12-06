@@ -144,6 +144,14 @@ quando o driver apenas para de entregar frames).
 `currentTime` andando com a imagem congelada (diagnóstico na CM630). O contador passou a ser
 `mozPaintedFrames` quando existe.
 
+### 2026-12-06 — Recuperação fecha o stream travado antes de reabrir
+
+**O que mudou:** desfeita a parte da decisão de 2026-12-05 que mantinha o stream atual na tela
+durante a recuperação. O aviso "Clique na janela para reconectar" continua.
+**Por quê:** teste real com a CM630: com o stream antigo aberto, a placa não abre de novo e a
+página ficou em "Vídeo travou. Reconectando…" para sempre, mesmo após clicar.
+**Como reverter:** não reverter; a placa não aceita duas aberturas simultâneas.
+
 ### 2026-12-05 — Recuperação do vídeo sem foco na janela
 
 **O que mudou:** a recuperação de vídeo travado mantém o stream atual na tela até o novo abrir e,
